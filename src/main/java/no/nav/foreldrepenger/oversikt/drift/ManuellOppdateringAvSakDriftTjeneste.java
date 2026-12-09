@@ -1,7 +1,6 @@
 package no.nav.foreldrepenger.oversikt.drift;
 
 
-import java.time.Instant;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -86,8 +85,7 @@ public class ManuellOppdateringAvSakDriftTjeneste {
     private static ProsessTaskData opprettOpprettOppgaveTask(Saksnummer saksnummer) {
         var task = ProsessTaskData.forProsessTask(OpprettOppgaverTask.class);
         task.setSaksnummer(saksnummer.value());
-        task.setGruppe(saksnummer.value() + "-oppgave");
-        task.setSekvens(String.valueOf(Instant.now().toEpochMilli()));
+        task.setGlobalRekkefølge(saksnummer.value() + "-oppgave");
         return task;
     }
 
@@ -99,8 +97,7 @@ public class ManuellOppdateringAvSakDriftTjeneste {
     private static ProsessTaskData opprettTask(Saksnummer saksnummer) {
         var task = ProsessTaskData.forProsessTask(HentSakTask.class);
         task.setSaksnummer(saksnummer.value());
-        task.setGruppe(saksnummer.value());
-        task.setSekvens(String.valueOf(Instant.now().toEpochMilli()));
+        task.setGlobalRekkefølge(saksnummer.value());
         return task;
     }
 

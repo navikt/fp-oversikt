@@ -5,11 +5,9 @@ import static no.nav.foreldrepenger.oversikt.oppgave.MinSideBeskjedVedMottattSø
 import static no.nav.foreldrepenger.oversikt.oppgave.MinSideBeskjedVedMottattSøknadTask.EVENT_ID;
 import static no.nav.foreldrepenger.oversikt.oppgave.MinSideBeskjedVedMottattSøknadTask.YTELSE_TYPE;
 
-import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
-import java.util.concurrent.ThreadLocalRandom;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -64,23 +62,16 @@ public class JournalføringHendelseTaskUtleder {
     private ProsessTaskData lagHentManglendeVedleggTask(String saksnummer) {
         var m = ProsessTaskData.forProsessTask(HentManglendeVedleggTask.class);
         m.setSaksnummer(saksnummer);
-        m.setSekvens(genererNesteSekvens());
-        m.setGruppe(saksnummer + "-V");
+        m.setGlobalRekkefølge(saksnummer + "-V");
         return m;
-    }
-
-    private static String genererNesteSekvens() {
-        //Prøver å hindre samme sekvens innad i samme taskgruppe
-        return String.valueOf(Instant.now().toEpochMilli() + ThreadLocalRandom.current().nextLong(100L));
     }
 
     private ProsessTaskData lagHentInntektsmeldingTask(String saksnummer, String journalpostId) {
         var i = ProsessTaskData.forProsessTask(HentInntektsmeldingerTask.class);
         i.setSaksnummer(saksnummer);
         i.setProperty(HentInntektsmeldingerTask.JOURNALPOST_ID, journalpostId);
-        i.medNesteKjøringEtter(LocalDateTime.now().plus(HentInntektsmeldingerTask.TASK_DELAY));
-        i.setGruppe(saksnummer + "-I");
-        i.setSekvens(genererNesteSekvens());
+        i.setNesteKjøringEtter(LocalDateTime.now().plus(HentInntektsmeldingerTask.TASK_DELAY));
+        i.setGlobalRekkefølge(saksnummer + "I");
         return i;
     }
 

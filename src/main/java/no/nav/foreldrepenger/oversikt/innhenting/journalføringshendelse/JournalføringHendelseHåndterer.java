@@ -5,6 +5,7 @@ import static io.confluent.kafka.serializers.KafkaAvroDeserializerConfig.SPECIFI
 import static no.nav.foreldrepenger.oversikt.innhenting.journalføringshendelse.HentDataFraJoarkForHåndteringTask.JOURNALPOST_ID;
 
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Supplier;
 
 import org.apache.kafka.common.serialization.Deserializer;
@@ -32,8 +33,7 @@ public class JournalføringHendelseHåndterer implements KafkaMessageHandler<Str
 
     private static final String GROUP_ID = "fpoversikt-journalføring"; // Hold konstant pga offset commit !!
     private static final String TEMA_FOR = "FOR";
-    private static final String MOTTAKSKANAL_ALTINN = "ALTINN";
-    private static final String MOTTAKSKANAL_SELVBETJENING = "NAV_NO";
+    private static final Set<String> MOTTAKSKANALER = Set.of("ALTINN", "NAV_NO", "HR_SYSTEM_API");
     private static final String HENDELSE_ENDELIG_JOURNALFØRT = "EndeligJournalført";
 
     private static final Environment ENV = Environment.current();
@@ -63,7 +63,7 @@ public class JournalføringHendelseHåndterer implements KafkaMessageHandler<Str
 
     private static boolean hendelseSkalHåndteres(JournalfoeringHendelseRecord value) {
         return TEMA_FOR.equals(value.getTemaNytt())
-            && (MOTTAKSKANAL_ALTINN.equals(value.getMottaksKanal()) || MOTTAKSKANAL_SELVBETJENING.equals(value.getMottaksKanal()))
+            && MOTTAKSKANALER.contains(value.getMottaksKanal())
             && HENDELSE_ENDELIG_JOURNALFØRT.equals(value.getHendelsesType());
     }
 

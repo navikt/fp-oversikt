@@ -1,6 +1,5 @@
 package no.nav.foreldrepenger.oversikt.innhenting;
 
-import java.time.Instant;
 import java.util.UUID;
 
 import org.slf4j.Logger;
@@ -139,8 +138,7 @@ public class BehandlingMigreringHåndterer implements KafkaMessageHandler.KafkaS
         var task = ProsessTaskData.forProsessTask(clazz);
         task.setCallId(hendelseUuid.toString());
         task.setSaksnummer(saksnummer.value());
-        task.setGruppe(saksnummer.value() + "-MIGRERING");
-        task.setSekvens(String.valueOf(Instant.now().toEpochMilli()));
+        task.setGlobalRekkefølge(saksnummer.value() + "-MIGRERING");
         return task;
     }
 

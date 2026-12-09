@@ -1,6 +1,5 @@
 package no.nav.foreldrepenger.oversikt.innhenting;
 
-import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.Set;
 import java.util.UUID;
@@ -105,8 +104,7 @@ public class BehandlingHendelseHåndterer implements KafkaMessageHandler.KafkaSt
         var task = ProsessTaskData.forProsessTask(HentInntektsmeldingerTask.class);
         task.setCallId(hendelseUuid.toString());
         task.setSaksnummer(saksnummer.value());
-        task.setGruppe(saksnummer.value() + "-I");
-        task.setSekvens(String.valueOf(Instant.now().toEpochMilli()));
+        task.setGlobalRekkefølge(saksnummer.value() + "-I");
         return task;
     }
 
@@ -119,8 +117,7 @@ public class BehandlingHendelseHåndterer implements KafkaMessageHandler.KafkaSt
         var task = ProsessTaskData.forProsessTask(HentSakTask.class);
         task.setCallId(hendelseUuid.toString());
         task.setSaksnummer(saksnummer.value());
-        task.setGruppe(saksnummer.value());
-        task.setSekvens(String.valueOf(Instant.now().toEpochMilli()));
+        task.setGlobalRekkefølge(saksnummer.value());
         return task;
     }
 
@@ -151,8 +148,7 @@ public class BehandlingHendelseHåndterer implements KafkaMessageHandler.KafkaSt
         var task = ProsessTaskData.forProsessTask(HentTilbakekrevingTask.class);
         task.setCallId(hendelseUuid.toString());
         task.setSaksnummer(saksnummer.value());
-        task.setGruppe(saksnummer.value() + "-T");
-        task.setSekvens(String.valueOf(Instant.now().toEpochMilli()));
+        task.setGlobalRekkefølge(saksnummer.value() + "-T");
         if (hendelse == Hendelse.VENTETILSTAND) { //Venter her for at fptilbake skal rekke å sende ut varslingsbrev
             task.setNesteKjøringEtter(LocalDateTime.now().plusSeconds(60));
         }
@@ -163,8 +159,7 @@ public class BehandlingHendelseHåndterer implements KafkaMessageHandler.KafkaSt
         var task = ProsessTaskData.forProsessTask(HentManglendeVedleggTask.class);
         task.setCallId(hendelseUuid.toString());
         task.setSaksnummer(saksnummer.value());
-        task.setGruppe(saksnummer.value() + "-V");
-        task.setSekvens(String.valueOf(Instant.now().toEpochMilli()));
+        task.setGlobalRekkefølge(saksnummer.value() + "-V");
         return task;
     }
 
