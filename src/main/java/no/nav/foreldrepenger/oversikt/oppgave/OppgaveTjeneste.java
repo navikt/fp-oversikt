@@ -1,6 +1,5 @@
 package no.nav.foreldrepenger.oversikt.oppgave;
 
-import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.Set;
 import java.util.UUID;
@@ -73,8 +72,7 @@ public class OppgaveTjeneste {
         var task = ProsessTaskData.forProsessTask(MinSideOpprettOppgaveTask.class);
         task.setSaksnummer(saksnummer.value());
         task.setProperty(MinSideOpprettOppgaveTask.OPPGAVE_ID, id.toString());
-        task.setGruppe(id.toString());
-        task.setSekvens(String.valueOf(Instant.now().toEpochMilli()));
+        task.setGlobalRekkefølge(id.toString());
         prosessTaskTjeneste.lagre(task);
     }
 
@@ -82,16 +80,14 @@ public class OppgaveTjeneste {
         var task = ProsessTaskData.forProsessTask(MinSideAvsluttOppgaveTask.class);
         task.setSaksnummer(saksnummer.value());
         task.setProperty(MinSideAvsluttOppgaveTask.OPPGAVE_ID, id.toString());
-        task.setGruppe(id.toString());
-        task.setSekvens(String.valueOf(Instant.now().toEpochMilli()));
+        task.setGlobalRekkefølge(id.toString());
         prosessTaskTjeneste.lagre(task);
     }
 
     public void opprettOppdaterOppgaveTask(Saksnummer saksnummer) {
         var task = ProsessTaskData.forProsessTask(OpprettOppgaverTask.class);
         task.setSaksnummer(saksnummer.value());
-        task.setGruppe(saksnummer.value() + "-oppgave");
-        task.setSekvens(String.valueOf(Instant.now().toEpochMilli()));
+        task.setGlobalRekkefølge(saksnummer.value() + "-oppgave");
         prosessTaskTjeneste.lagre(task);
     }
 }
