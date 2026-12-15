@@ -1,11 +1,14 @@
 package no.nav.foreldrepenger.oversikt.server.konfig;
 
-import java.util.HashSet;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Set;
+
+import org.glassfish.jersey.server.ResourceConfig;
+import org.glassfish.jersey.server.ServerProperties;
 
 import io.swagger.v3.rest.integration.resources.OpenApiResource;
 import jakarta.ws.rs.ApplicationPath;
-import jakarta.ws.rs.core.Application;
 import no.nav.foreldrepenger.konfig.Environment;
 import no.nav.foreldrepenger.oversikt.arbeid.ArbeidRest;
 import no.nav.foreldrepenger.oversikt.arkiv.DokumentRest;
@@ -25,31 +28,20 @@ import no.nav.vedtak.server.rest.FpRestJacksonFeature;
 import no.nav.vedtak.server.rest.RestSecureLogFeature;
 
 @ApplicationPath(ApiConfig.API_URI)
-public class ApiConfig extends Application {
+public class ApiConfig extends ResourceConfig {
 
     public static final String API_URI = "/api";
     private static final Environment ENV = Environment.current();
 
     public ApiConfig() {
+        register(AuthenticationFilter.class);
+        register(FpRestJacksonFeature.class); // Standard Jersey Jackson konfigurasjon
+        register(RestSecureLogFeature.class); // Logg feil i secure log
         if (!ENV.isProd()) {
-            var contextPath = ENV.getProperty("context.path", "/fpoversikt");
-            OpenApiUtils.openApiConfigFor("FPOVERSIKT Forvaltning - saksoversikt", contextPath, this)
-                .readerClass(TypegenereringOpenApiReader.class)
-                .registerClasses(getApplicationClasses())
-                .buildOpenApiContext();
+            registerOpenApi();
         }
-    }
-
-    @Override
-    public Set<Class<?>> getClasses() {
-        var classes = new HashSet<>(getApplicationClasses());
-        classes.add(AuthenticationFilter.class);
-        classes.add(FpRestJacksonFeature.class);
-        classes.add(RestSecureLogFeature.class); // Logg feil i secure log
-        if (!ENV.isProd()) {
-            classes.add(OpenApiResource.class);
-        }
-        return Set.copyOf(classes);
+        registerClasses(getApplicationClasses());
+        setProperties(getApplicationProperties());
     }
 
     private static Set<Class<?>> getApplicationClasses() {
@@ -66,5 +58,23 @@ public class ApiConfig extends Application {
             UttaksplanRest.class,
             ArbeidRest.class
         );
+    }
+
+
+    static Map<String, Object> getApplicationProperties() {
+        Map<String, Object> properties = new HashMap<>();
+        // Ref Jersey doc
+        properties.put(ServerProperties.BV_SEND_ERROR_IN_RESPONSE, true);
+        properties.put(ServerProperties.PROCESSING_RESPONSE_ERRORS_ENABLED, true);
+        return properties;
+    }
+
+    private void registerOpenApi() {
+        var contextPath = ENV.getProperty("context.path", "/fpoversikt");
+        OpenApiUtils.openApiConfigFor("FPOVERSIKT Forvaltning - saksoversikt", contextPath,this)
+            .readerClass(TypegenereringOpenApiReader.class)
+            .registerClasses(getApplicationClasses())
+            .buildOpenApiContext();
+        register(OpenApiResource.class);
     }
 }
