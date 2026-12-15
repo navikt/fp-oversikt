@@ -1,18 +1,19 @@
 package no.nav.foreldrepenger.oversikt.server.konfig;
 
-import org.glassfish.jersey.server.ResourceConfig;
+import java.util.Set;
 
 import jakarta.ws.rs.ApplicationPath;
+import jakarta.ws.rs.core.Application;
 import no.nav.foreldrepenger.oversikt.server.HealtCheckRest;
 import no.nav.foreldrepenger.oversikt.server.PrometheusRestService;
 
 @ApplicationPath(InternalApiConfig.API_URI)
-public class InternalApiConfig extends ResourceConfig {
+public class InternalApiConfig extends Application {
 
     public static final String API_URI = "/internal";
 
-    public InternalApiConfig() {
-        register(HealtCheckRest.class);
-        register(PrometheusRestService.class);
+    @Override
+    public Set<Class<?>> getClasses() {
+        return Set.of(HealtCheckRest.class, PrometheusRestService.class);
     }
 }
