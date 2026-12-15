@@ -4,6 +4,7 @@ import java.util.Optional;
 import java.util.Set;
 
 import no.nav.foreldrepenger.oversikt.domene.AktørId;
+import no.nav.foreldrepenger.oversikt.domene.Aksjonspunkt;
 import no.nav.foreldrepenger.oversikt.domene.FamilieHendelse;
 import no.nav.foreldrepenger.oversikt.domene.Sak;
 import no.nav.foreldrepenger.oversikt.domene.YtelseType;
@@ -25,6 +26,8 @@ public interface ForeldrepengerSak extends Sak {
     boolean oppgittAleneomsorg();
 
     BrukerRolle brukerRolle();
+
+    Set<Aksjonspunkt> aksjonspunkt();
 
     default boolean gjelderBarn(AktørId barnAktørid) {
         return fødteBarn() != null && fødteBarn().contains(barnAktørid);

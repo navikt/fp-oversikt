@@ -11,11 +11,13 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.context.control.ActivateRequestContext;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
+import no.nav.foreldrepenger.konfig.Environment;
 import no.nav.foreldrepenger.konfig.KonfigVerdi;
 import no.nav.foreldrepenger.oversikt.domene.Saksnummer;
 import no.nav.foreldrepenger.oversikt.innhenting.journalføringshendelse.HentInntektsmeldingerTask;
 import no.nav.foreldrepenger.oversikt.innhenting.journalføringshendelse.HentManglendeVedleggTask;
 import no.nav.foreldrepenger.oversikt.innhenting.journalføringshendelse.HentTilbakekrevingTask;
+import no.nav.foreldrepenger.oversikt.oppgave.MinSideBeskjedInformasjonssakTask;
 import no.nav.foreldrepenger.oversikt.oppgave.MinSideBeskjedMorsArbeidTask;
 import no.nav.vedtak.felles.integrasjon.kafka.KafkaMessageHandler;
 import no.nav.vedtak.felles.prosesstask.api.ProsessTaskData;
@@ -37,6 +39,8 @@ public class BehandlingHendelseHåndterer implements KafkaMessageHandler.KafkaSt
 
     private static final String GROUP_ID = "fpoversikt-behandling"; // Hold konstant pga offset commit !!
     private static final long HANDLE_MESSAGE_INTERVAL_MILLIS = 20;
+    // TODO: fjern toggle når beskjed om informasjonssak skal i prod
+    private static final boolean BESKJED_INFORMASJONSSAK_AKTIVERT = !Environment.current().isProd();
 
     private ProsessTaskTjeneste taskTjeneste;
     private String topicName;
@@ -68,6 +72,9 @@ public class BehandlingHendelseHåndterer implements KafkaMessageHandler.KafkaSt
                     }
                 } else {
                     lagreHentSakTask(hendelseUuid, saksnummer);
+                }
+                if (hendelseType == Hendelse.MANGLERSØKNAD && hendelse.getYtelse() == Ytelse.FORELDREPENGER && BESKJED_INFORMASJONSSAK_AKTIVERT) {
+                    taskTjeneste.lagre(MinSideBeskjedInformasjonssakTask.opprettTask(hendelseUuid, saksnummer));
                 }
                 if (hendelseType == Hendelse.AVSLUTTET) {
                     // Henter inntektsmeldinger her pga sære caser der IM ikke behandles i fpsak rett etter journalføring.
