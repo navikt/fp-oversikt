@@ -37,7 +37,7 @@ final class SakerDtoMapper {
         try {
             return s.tilSakDto(personOppslagSystem);
         } catch (Exception e) {
-            throw new IllegalStateException("Feil ved konvertering av sak til sakDto" + s.saksnummer().value(), e);
+            throw new IllegalStateException("Feil ved konvertering av sak til sakDto " + s.saksnummer().value(), e);
         }
     }
 }
