@@ -33,6 +33,7 @@ class MinSideTjeneste {
     private MinSideProducer producer;
     private URL innsynLenke;
     private URL morsArbeidLenke;
+    private URL søknadLenke;
     private PersonOppslagSystem personOppslagSystem;
     private SakRepository sakRepository;
 
@@ -41,13 +42,15 @@ class MinSideTjeneste {
                            SakRepository sakRepository,
                            MinSideProducer producer,
                            @KonfigVerdi(value = "foreldrepenger.innsynlenke") String innsynLenke,
-                           @KonfigVerdi(value = "foreldrepenger.morsarbeidlenke") String morsArbeidLenke
+                           @KonfigVerdi(value = "foreldrepenger.morsarbeidlenke") String morsArbeidLenke,
+                           @KonfigVerdi(value = "foreldrepenger.soknadlenke") String søknadLenke
                            ) throws MalformedURLException {
         this.personOppslagSystem = personOppslagSystem;
         this.sakRepository = sakRepository;
         this.producer = producer;
         this.innsynLenke = URI.create(innsynLenke).toURL();
         this.morsArbeidLenke = URI.create(morsArbeidLenke).toURL();
+        this.søknadLenke = URI.create(søknadLenke).toURL();
     }
 
     MinSideTjeneste() {
@@ -134,6 +137,15 @@ class MinSideTjeneste {
             .withTekst("nb", "Nav har brukt opplysninger om arbeidsforholdet ditt", true)
             .withTekst("nn", "Nav har brukt opplysningar om arbeidsforholdet ditt")
             .withEksternVarsling();
+        producer.send(eventId, builder.build());
+    }
+
+    void sendBeskjedInformasjonssak(AktørId aktørId, UUID eventId) {
+        // TODO: avklar levetid. 28 dager tilsvarer fristen fp-sak setter for å vente på søknad etter informasjonsbrev
+        var builder = builder(Varseltype.Beskjed, aktørId, eventId, søknadLenke.toString())
+            .withTekst("nb", "Trykk her for å søke foreldrepenger", true)
+            .withTekst("nn", "Trykk her for å søkje foreldrepengar")
+            .withAktivFremTil(LocalDateTime.now(UTC).plusDays(28).atZone(UTC));
         producer.send(eventId, builder.build());
     }
 }
