@@ -54,16 +54,14 @@ class JournalføringHendelseTaskUtlederTest {
     }
 
     @Test
-    void inntektsmeldingSkalResultereIBareHentManglendeVedleggTask() {
-        var prosessTaskData = journalføringHendelseTaskUtleder.utledProsesstask(inntektsmelding());
+    void inntektsmeldingSkalResultereIBareHentInntektsmeldingerTaskMedGlobalRekkefølge() {
+        var journalpost = inntektsmelding();
+        var prosessTaskData = journalføringHendelseTaskUtleder.utledProsesstask(journalpost);
 
-        assertThat(prosessTaskData)
-            .hasSize(1)
-            .extracting(ProsessTaskData::taskType)
-            .extracting(TaskType::value)
-            .containsExactly(
-                HentInntektsmeldingerTask.TASK_TYPE
-            );
+        assertThat(prosessTaskData).singleElement().satisfies(task -> {
+            assertThat(task.taskType().value()).isEqualTo(HentInntektsmeldingerTask.TASK_TYPE);
+            assertThat(task.getGruppe()).isEqualTo(HentInntektsmeldingerTask.globalRekkefølge(journalpost.saksnummer()));
+        });
     }
 
     @Test

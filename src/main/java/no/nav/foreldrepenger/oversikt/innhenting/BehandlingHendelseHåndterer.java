@@ -111,7 +111,7 @@ public class BehandlingHendelseHåndterer implements KafkaMessageHandler.KafkaSt
         var task = ProsessTaskData.forProsessTask(HentInntektsmeldingerTask.class);
         task.setCallId(hendelseUuid.toString());
         task.setSaksnummer(saksnummer.value());
-        task.setGlobalRekkefølge(saksnummer.value() + "-I");
+        task.setGlobalRekkefølge(HentInntektsmeldingerTask.globalRekkefølge(saksnummer.value()));
         return task;
     }
 

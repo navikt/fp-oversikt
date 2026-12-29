@@ -123,7 +123,9 @@ public class BehandlingMigreringHåndterer implements KafkaMessageHandler.KafkaS
     }
 
     private ProsessTaskData opprettHentInntektsmeldingTask(UUID hendelseUuid, Saksnummer saksnummer) {
-        return opprettTask(hendelseUuid, saksnummer, HentInntektsmeldingerTask.class);
+        var task = opprettTask(hendelseUuid, saksnummer, HentInntektsmeldingerTask.class);
+        task.setGlobalRekkefølge(HentInntektsmeldingerTask.globalRekkefølge(saksnummer.value()));
+        return task;
     }
 
     private ProsessTaskData opprettHentTilbakekrevingTask(UUID hendelseUuid, Saksnummer saksnummer) {
