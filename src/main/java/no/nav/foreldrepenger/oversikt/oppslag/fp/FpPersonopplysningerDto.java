@@ -14,7 +14,7 @@ record FpPersonopplysningerDto(@NotNull Fødselsnummer fnr, @NotNull LocalDate f
                                @NotNull List<FpBarnDto> barn, @NotNull List<EksternArbeidsforholdDto> arbeidsforhold,
                                @NotNull List<EksternArbeidsforholdDto> frilansoppdrag, @NotNull List<SelvstendigNæringDto> selvstendigNæring) {
 
-    record FpBarnDto(@NotNull Fødselsnummer fnr, @NotNull LocalDate fødselsdato, LocalDate dødsdato, Navn navn, @NotNull Kjønn kjønn,
+    record FpBarnDto(Fødselsnummer fnr, @NotNull LocalDate fødselsdato, LocalDate dødsdato, Navn navn, Kjønn kjønn,
                      AnnenForelderDto annenPart) {
     }
 

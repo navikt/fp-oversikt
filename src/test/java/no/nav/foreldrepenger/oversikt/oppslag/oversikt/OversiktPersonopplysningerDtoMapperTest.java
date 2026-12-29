@@ -14,6 +14,7 @@ import no.nav.pdl.Doedsfall;
 import no.nav.pdl.Foedselsdato;
 import no.nav.pdl.Navn;
 import no.nav.pdl.Person;
+import no.nav.vedtak.mapper.json.DefaultJsonMapper;
 
 class OversiktPersonopplysningerDtoMapperTest {
 
@@ -72,6 +73,11 @@ class OversiktPersonopplysningerDtoMapperTest {
         assertThat(barnDto.navn()).isNull();
         assertThat(barnDto.annenPartFornavn()).isNull();
         assertThat(dto.kontonummer()).isNull();
+
+        var json = DefaultJsonMapper.treeFromJson(DefaultJsonMapper.toJson(barnDto));
+        assertThat(json).isEqualTo(DefaultJsonMapper.treeFromJson("""
+            {"fødselsdato": "2024-01-10", "dødsdato": "2024-01-10"}
+            """));
     }
 
     @Test
