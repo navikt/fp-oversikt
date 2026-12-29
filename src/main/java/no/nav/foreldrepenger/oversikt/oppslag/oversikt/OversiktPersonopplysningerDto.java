@@ -10,7 +10,7 @@ import no.nav.foreldrepenger.oversikt.oppslag.felles.Navn;
 record OversiktPersonopplysningerDto(@NotNull Fødselsnummer fnr, @NotNull LocalDate fødselsdato, @NotNull Navn navn, String kontonummer,
                                      @NotNull boolean harArbeidsforhold, @NotNull List<OversiktBarnDto> barn) {
 
-    public record OversiktBarnDto(@NotNull Fødselsnummer fnr, @NotNull LocalDate fødselsdato, LocalDate dødsdato, Navn navn,
+    public record OversiktBarnDto(Fødselsnummer fnr, @NotNull LocalDate fødselsdato, LocalDate dødsdato, Navn navn,
                                   String annenPartFornavn) {
     }
 }
