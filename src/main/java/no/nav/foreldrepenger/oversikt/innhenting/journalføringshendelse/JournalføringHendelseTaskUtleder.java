@@ -71,7 +71,7 @@ public class JournalføringHendelseTaskUtleder {
         i.setSaksnummer(saksnummer);
         i.setProperty(HentInntektsmeldingerTask.JOURNALPOST_ID, journalpostId);
         i.setNesteKjøringEtter(LocalDateTime.now().plus(HentInntektsmeldingerTask.TASK_DELAY));
-        i.setGlobalRekkefølge(saksnummer + "I");
+        i.setGlobalRekkefølge(HentInntektsmeldingerTask.globalRekkefølge(saksnummer));
         return i;
     }
 

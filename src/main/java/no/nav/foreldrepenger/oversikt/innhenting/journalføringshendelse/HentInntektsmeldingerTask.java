@@ -36,6 +36,10 @@ public class HentInntektsmeldingerTask implements ProsessTaskHandler {
     static final int MAX_FAILED_RUNS = 10;
     private static final Logger LOG = LoggerFactory.getLogger(HentInntektsmeldingerTask.class);
 
+    public static String globalRekkefølge(String saksnummer) {
+        return saksnummer + "-I";
+    }
+
     private final FpsakTjeneste fpsakTjeneste;
     private final InntektsmeldingerRepository inntektsmeldingerRepository;
 

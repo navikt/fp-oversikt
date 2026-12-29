@@ -13,6 +13,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
+import no.nav.foreldrepenger.oversikt.innhenting.journalføringshendelse.HentInntektsmeldingerTask;
 import no.nav.foreldrepenger.oversikt.oppgave.MinSideBeskjedInformasjonssakTask;
 import no.nav.vedtak.felles.prosesstask.api.ProsessTaskData;
 import no.nav.vedtak.felles.prosesstask.api.ProsessTaskTjeneste;
@@ -58,6 +59,17 @@ class BehandlingHendelseHåndtererTest {
         håndterer.handleRecord(SAKSNUMMER, hendelse(Hendelse.AKSJONSPUNKT, Ytelse.FORELDREPENGER));
 
         assertThat(lagredeTasks()).extracting(ProsessTaskData::taskType).containsExactly(TaskType.forProsessTask(HentSakTask.class));
+    }
+
+    @Test
+    void avsluttet_hendelse_lagrer_hent_inntektsmeldinger_task_med_global_rekkefølge() {
+        håndterer.handleRecord(SAKSNUMMER, hendelse(Hendelse.AVSLUTTET, Ytelse.FORELDREPENGER));
+
+        var imTask = lagredeTasks().stream()
+            .filter(t -> t.taskType().equals(TaskType.forProsessTask(HentInntektsmeldingerTask.class)))
+            .findFirst()
+            .orElseThrow();
+        assertThat(imTask.getGruppe()).isEqualTo(HentInntektsmeldingerTask.globalRekkefølge(SAKSNUMMER));
     }
 
     private List<ProsessTaskData> lagredeTasks() {
